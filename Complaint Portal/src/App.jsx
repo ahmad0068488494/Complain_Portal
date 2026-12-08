@@ -5,20 +5,22 @@ import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
 import Services from "./pages/Services.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import TrackComplaint from "./pages/TrackComplaint.jsx";
 import HelpFAQs from "./pages/HelpFAQs.jsx";
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import { supabase } from "./lib/supabase.js";
 import "./index.css";
-const views = ["home", "about", "services", "login", "register", "track", "faqs", "dashboard"];
+const views = ["home", "about", "services", "login", "register", "track", "faqs", "dashboard", "reset-password"];
+const isPasswordResetRoute = () => new URLSearchParams(window.location.search).get("auth") === "reset-password";
 export default function App() {
-  const [view, setView] = useState(() => views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home");
+  const [view, setView] = useState(() => isPasswordResetRoute() ? "reset-password" : views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home");
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const hash = () => setView(views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home");
+    const hash = () => setView(isPasswordResetRoute() ? "reset-password" : views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home");
     window.addEventListener("hashchange", hash);
     return () => window.removeEventListener("hashchange", hash);
   }, []);
@@ -34,9 +36,10 @@ export default function App() {
       }
       if (alive) setReady(true);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (!s) setProfile(null);
+      if (event === "PASSWORD_RECOVERY") setView("reset-password");
     });
     return () => { alive = false; sub.subscription.unsubscribe(); };
   }, []);
@@ -96,6 +99,7 @@ export default function App() {
         <section className="section"><h2>Sign in required</h2><p>Please log in to track your complaints.</p><a className="btn btn-primary" href="#login">Go to login</a></section>
       ),
       login: <AuthPage mode="login" onAuthenticated={authenticated} />,
+      "reset-password": <ResetPasswordPage />,
       register: <AuthPage mode="register" onAuthenticated={authenticated} />,
       faqs: <HelpFAQs />,
     }[view] || <Home />;
