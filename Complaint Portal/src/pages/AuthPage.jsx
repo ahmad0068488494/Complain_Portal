@@ -356,21 +356,36 @@ export default function AuthPage({ mode, onAuthenticated }) {
               <button
                 type="button"
                 className="auth-link-button"
+                disabled={busy}
                 onClick={async () => {
                   setError("");
                   setNotice("");
-                  if (!supabase || !email.trim()) {
-                    setError("Enter your email address first.");
+                  if (!supabase) {
+                    setError("Password reset is temporarily unavailable. Please try again later.");
                     return;
                   }
-                  const { error } = await supabase.auth.resetPasswordForEmail(
-                    email.trim(),
-                  );
-                  if (error) setError(error.message);
-                  else
-                    setNotice(
-                      "If the email is registered, a reset link will be sent.",
+                  if (!email.trim()) {
+                    setError("Enter your registered email address first.");
+                    return;
+                  }
+                  setBusy(true);
+                  try {
+                    const redirectTo = `${window.location.origin}/?auth=reset-password`;
+                    const { error } = await supabase.auth.resetPasswordForEmail(
+                      email.trim(),
+                      { redirectTo },
                     );
+                    if (error) throw error;
+                    setNotice(
+                      "If an account exists for this email, a password reset link will be sent. Please check your inbox and spam folder.",
+                    );
+                  } catch (err) {
+                    setError(
+                      err?.message || "Unable to send the reset link. Please try again later.",
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
                 }}
               >
                 Forgot password?
