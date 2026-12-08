@@ -44,7 +44,7 @@ export default function App() {
     return () => { alive = false; sub.subscription.unsubscribe(); };
   }, []);
   useEffect(() => {
-    if (!ready || !session || profile?.role !== "admin" || view === "dashboard") return;
+    if (!ready || !session || profile?.role !== "admin" || view === "dashboard" || view === "reset-password") return;
     if (location.hash !== "#dashboard") location.hash = "dashboard";
     setView("dashboard");
   }, [ready, session, profile?.role, view]);
