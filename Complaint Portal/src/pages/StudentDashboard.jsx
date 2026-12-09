@@ -425,9 +425,6 @@ export default function StudentDashboard({ session, profile, onSignOut, onProfil
       setDescription("");
       setEvidenceFile(null);
       setItems((old) => [createdComplaint, ...old]);
-      setNotice(
-        `Complaint submitted successfully. Your database reference ID is ${createdComplaint.reference_id}.`,
-      );
       setSuccessToast(createdComplaint.reference_id || createdComplaint.id);
       await load();
     } catch (requestError) {
