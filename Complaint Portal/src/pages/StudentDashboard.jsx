@@ -89,6 +89,7 @@ export default function StudentDashboard({ session, profile, onSignOut, onProfil
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [successToast, setSuccessToast] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [evidenceFile, setEvidenceFile] = useState(null);
@@ -188,6 +189,12 @@ export default function StudentDashboard({ session, profile, onSignOut, onProfil
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!successToast) return undefined;
+    const timeoutId = window.setTimeout(() => setSuccessToast(""), 5000);
+    return () => window.clearTimeout(timeoutId);
+  }, [successToast]);
 
   useEffect(() => {
     loadStudentProfile();
@@ -421,6 +428,7 @@ export default function StudentDashboard({ session, profile, onSignOut, onProfil
       setNotice(
         `Complaint submitted successfully. Your database reference ID is ${createdComplaint.reference_id}.`,
       );
+      setSuccessToast(createdComplaint.reference_id || createdComplaint.id);
       await load();
     } catch (requestError) {
       if (uploadedEvidencePath) {
@@ -502,6 +510,23 @@ export default function StudentDashboard({ session, profile, onSignOut, onProfil
     <section
       className={"dashboard-wrap " + (!admin ? "student-dashboard-shell" : "")}
     >
+      {successToast && (
+        <div className="complaint-success-toast" role="status" aria-live="polite">
+          <span className="complaint-success-toast-icon" aria-hidden="true">✓</span>
+          <div className="complaint-success-toast-content">
+            <strong>Complaint submitted successfully!</strong>
+            <span>Reference ID: {successToast}</span>
+          </div>
+          <button
+            type="button"
+            className="complaint-success-toast-close"
+            aria-label="Dismiss success message"
+            onClick={() => setSuccessToast("")}
+          >
+            ×
+          </button>
+        </div>
+      )}
       {!admin && (
         <aside className={`student-sidebar ${studentMenuOpen ? "student-menu-open" : ""}`}>
           <div className="student-sidebar-label">MENU</div>
